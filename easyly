@@ -1,0 +1,58 @@
+# currency_trade.py
+# Simple currency trading simulator in Python
+
+class CurrencyTrader:
+    def __init__(self):
+        # Example exchange rates (relative to USD)
+        self.rates = {
+            "USD": 1.00,
+            "EUR": 0.93,
+            "GBP": 0.81,
+            "JPY": 150.12,
+            "INR": 83.20
+        }
+        self.balance_usd = 1000.0  # starting balance in USD
+        self.holdings = {}  # currency: amount
+
+    def show_rates(self):
+        print("\n💱 Current Exchange Rates (base USD):")
+        for c, r in self.rates.items():
+            print(f"  1 USD = {r:.2f} {c}")
+
+    def convert(self, from_cur, to_cur, amount):
+        if from_cur not in self.rates or to_cur not in self.rates:
+            print("❌ Unknown currency.")
+            return
+        usd_value = amount / self.rates[from_cur]
+        result = usd_value * self.rates[to_cur]
+        print(f"💰 {amount:.2f} {from_cur} = {result:.2f} {to_cur}")
+        return result
+
+    def buy_currency(self, currency, usd_amount):
+        if currency not in self.rates:
+            print("❌ Unknown currency.")
+            return
+        units = usd_amount * self.rates[currency]
+        if usd_amount > self.balance_usd:
+            print("⚠️ Not enough USD balance.")
+            return
+        self.balance_usd -= usd_amount
+        self.holdings[currency] = self.holdings.get(currency, 0) + units
+        print(f"✅ Bought {units:.2f} {currency} for ${usd_amount:.2f}")
+
+    def sell_currency(self, currency, units):
+        if currency not in self.holdings or self.holdings[currency] < units:
+            print("⚠️ Not enough holdings to sell.")
+            return
+        usd_value = (units / self.rates[currency])
+        self.holdings[currency] -= units
+        self.balance_usd += usd_value
+        print(f"💵 Sold {units:.2f} {currency} for ${usd_value:.2f}")
+
+    def show_portfolio(self):
+        print("\n📊 Portfolio:")
+        print(f"USD balance: ${self.balance_usd:.2f}")
+        for cur, amt in self.holdings.items():
+            print(f"{cur}: {amt:.2f}")
+
+# --- Exam
